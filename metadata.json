@@ -1,0 +1,6 @@
+{
+  "name": "Hardware Shop Billing & Inventory",
+  "description": "MERN-based Hardware Shop Billing & Inventory Management System with multi-counter support, transactional stock control, 18% GST billing, returns, and sales analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

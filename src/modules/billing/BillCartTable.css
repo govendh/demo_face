@@ -1,0 +1,44 @@
+.qty-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.qty-input {
+  width: 76px;
+  min-height: 34px;
+  padding: 5px 8px;
+  text-align: right;
+}
+
+.qty-step-btn {
+  width: 30px;
+  height: 34px;
+  padding: 0;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-strong);
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.qty-step-btn:hover:not(:disabled) {
+  background-color: var(--color-surface-hover);
+}
+
+.qty-step-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.cart-item-sub {
+  font-size: 12px;
+  color: var(--color-ink-muted);
+}
+
+.cart-item-warning {
+  font-size: 12px;
+  color: var(--color-danger);
+  font-weight: 600;
+}

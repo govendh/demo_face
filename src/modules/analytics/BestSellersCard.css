@@ -1,0 +1,52 @@
+.best-sellers-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.best-seller-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.best-seller-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.best-seller-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.best-seller-meta {
+  font-size: 13px;
+  color: var(--color-ink-secondary);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.best-seller-bar-track {
+  height: 6px;
+  width: 100%;
+  border-radius: 999px;
+  background-color: var(--color-surface-hover);
+  overflow: hidden;
+}
+
+.best-seller-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background-color: var(--color-accent);
+  transition: width 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
