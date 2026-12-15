@@ -64,3 +64,15 @@ export async function patchProductStock(req, res, next) {
     next(error);
   }
 }
+
+export async function removeProduct(req, res, next) {
+  try {
+    const deleted = await productService.deleteProduct(req.params.id);
+    res.status(200).json({
+      success: true,
+      data: deleted,
+    });
+  } catch (error) {
+    next(error);
+  }
+}

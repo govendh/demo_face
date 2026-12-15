@@ -98,10 +98,13 @@ export async function updateProductDetails(productId, payload = {}) {
   if (payload.price !== undefined) {
     updates.price = parseNonNegativeMoney(payload.price, 'Price');
   }
+  if (payload.stock !== undefined) {
+    updates.stock = parseNonNegativeStock(payload.stock, 'Stock');
+  }
 
   if (Object.keys(updates).length === 0) {
     throw new AppError(
-      'Provide at least one field (name, unit, or price) to update.',
+      'Provide at least one field (name, unit, price, or stock) to update.',
       400,
       'VALIDATION_ERROR'
     );
@@ -127,6 +130,27 @@ export async function updateProductDetails(productId, payload = {}) {
     }
     Object.assign(product, updates, { updatedAt: new Date().toISOString() });
     return product;
+  });
+}
+
+export async function deleteProduct(productId) {
+  assertValidObjectId(productId, 'productId');
+
+  if (isDatabaseConnected()) {
+    const deleted = await Product.findByIdAndDelete(productId).lean();
+    if (!deleted) {
+      throw new AppError('Product not found.', 404, 'PRODUCT_NOT_FOUND');
+    }
+    return deleted;
+  }
+
+  return localStore.runTransaction((draft) => {
+    const index = draft.products.findIndex((item) => item._id === productId);
+    if (index === -1) {
+      throw new AppError('Product not found.', 404, 'PRODUCT_NOT_FOUND');
+    }
+    const [deleted] = draft.products.splice(index, 1);
+    return deleted;
   });
 }
 

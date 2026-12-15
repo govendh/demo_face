@@ -289,4 +289,22 @@ test('13-16 & 18-19. Historical price snapshot, partial returns, duplicate retur
   assert.equal(bestSellers[0].netQuantitySold, 7);
   assert.equal(bestSellers[1].productName, 'Hammer Drill');
   assert.equal(bestSellers[1].netQuantitySold, 1);
+
+  // Edit stock directly (reduce / clear to 0) and reject negative stock
+  const clearedBolt = await productService.updateProductDetails(bolt._id, { stock: 0 });
+  assert.equal(clearedBolt.stock, 0);
+
+  await assert.rejects(
+    () => productService.updateProductDetails(bolt._id, { stock: -3 }),
+    (err) => err.statusCode === 400
+  );
+
+  // Delete product from catalog while preserving past bills
+  const deletedDrill = await productService.deleteProduct(drill._id);
+  assert.equal(deletedDrill._id, drill._id);
+  const remainingProducts = await productService.listProducts();
+  assert.equal(remainingProducts.some((p) => p._id === drill._id), false);
+
+  const preservedBill = await billService.getBillById(bill._id);
+  assert.equal(preservedBill.items.some((i) => i.productName === 'Hammer Drill'), true);
 });

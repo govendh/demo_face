@@ -9,6 +9,7 @@ import EditProductModal from './EditProductModal.jsx';
 import useDebounce from '../../hooks/useDebounce.js';
 import {
   createProduct,
+  deleteProduct,
   fetchLowStockProducts,
   fetchProducts,
   restockProduct,
@@ -109,8 +110,14 @@ function ProductsPage() {
   async function handleEditProduct(productId, updates) {
     const updated = await updateProduct(productId, updates);
     setFeedback(
-      `Updated "${updated.name}" — current price is ${formatCurrency(updated.price)}.`
+      `Updated "${updated.name}" — ${formatCurrency(updated.price)} · ${formatQuantity(updated.stock)} ${updated.unit} in stock.`
     );
+    await Promise.all([loadCatalog(), loadInsights()]);
+  }
+
+  async function handleDeleteProduct(productId, productName) {
+    await deleteProduct(productId);
+    setFeedback(`Deleted "${productName}" from inventory.`);
     await Promise.all([loadCatalog(), loadInsights()]);
   }
 
@@ -368,6 +375,7 @@ function ProductsPage() {
         isOpen={Boolean(editTarget)}
         onClose={() => setEditTarget(null)}
         onSubmit={handleEditProduct}
+        onDelete={handleDeleteProduct}
       />
     </div>
   );

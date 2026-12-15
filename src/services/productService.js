@@ -39,3 +39,10 @@ export async function restockProduct(productId, quantity) {
   });
   return response.data;
 }
+
+export async function deleteProduct(productId) {
+  const response = await apiRequest(`/products/${productId}`, {
+    method: 'DELETE',
+  });
+  return response.data;
+}

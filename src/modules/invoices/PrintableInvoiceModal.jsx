@@ -1,4 +1,5 @@
-import { Printer } from 'lucide-react';
+import { useState } from 'react';
+import { Download, Printer } from 'lucide-react';
 import Modal from '../../components/Modal.jsx';
 import {
   formatCurrency,
@@ -6,9 +7,15 @@ import {
   formatQuantity,
   getBillStatusMeta,
 } from '../../utils/formatters.js';
+import {
+  downloadBillInvoice,
+  printBillInvoice,
+} from '../../utils/printInvoice.js';
 import './PrintableInvoiceModal.css';
 
 function PrintableInvoiceModal({ bill, isOpen, onClose }) {
+  const [printNotice, setPrintNotice] = useState('');
+
   if (!bill) return null;
 
   const statusMeta = getBillStatusMeta(bill.status);
@@ -18,7 +25,20 @@ function PrintableInvoiceModal({ bill, isOpen, onClose }) {
   const netSummary = bill.netSummary;
 
   function handlePrint() {
-    window.print();
+    printBillInvoice(bill);
+    setPrintNotice(
+      'Print dialog requested. If your preview pane blocks printing, use Download Receipt to open and print directly.'
+    );
+  }
+
+  function handleDownload() {
+    downloadBillInvoice(bill);
+    setPrintNotice(`Downloaded ${bill.billNumber}.html — open it in any browser to print or save as PDF.`);
+  }
+
+  function handleClose() {
+    setPrintNotice('');
+    onClose();
   }
 
   return (
@@ -27,11 +47,15 @@ function PrintableInvoiceModal({ bill, isOpen, onClose }) {
       wide
       title={`Customer Invoice · ${bill.billNumber}`}
       subtitle="Saved historical snapshot — prices are locked at time of purchase"
-      onClose={onClose}
+      onClose={handleClose}
       footer={
         <>
-          <button type="button" className="btn btn-secondary" onClick={onClose}>
+          <button type="button" className="btn btn-secondary" onClick={handleClose}>
             Close
+          </button>
+          <button type="button" className="btn btn-secondary" onClick={handleDownload}>
+            <Download size={15} />
+            <span>Download Receipt</span>
           </button>
           <button type="button" className="btn btn-primary" onClick={handlePrint}>
             <Printer size={15} />
@@ -41,11 +65,17 @@ function PrintableInvoiceModal({ bill, isOpen, onClose }) {
       }
     >
       <div className="invoice-sheet">
+        {printNotice && (
+          <div className="notice notice-success no-print" role="status">
+            <span>{printNotice}</span>
+          </div>
+        )}
+
         <div className="invoice-top">
           <div>
             <div className="invoice-shop-name">Hardware Shop — Tax Invoice</div>
             <div className="invoice-shop-meta">
-              GST Compliant Retail Counter Bill · 18% GST
+              GST Compliant Retail Counter Bill · {bill.gstRate}% GST
             </div>
             <div className="invoice-shop-meta">
               Status:{' '}
